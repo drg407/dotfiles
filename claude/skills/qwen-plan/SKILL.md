@@ -76,4 +76,6 @@ Then report and wait for the user. Don't merge, PR, or continue unprompted.
 
 ## Related
 
+`~/dotfiles/claude/delegation-attempt-log.md` records delegation fixes by failure mode (predicted vs observed). Read it before writing a plan; append new failures and results after each run. Re-baseline its entries if the local model changes.
+
 `~/dotfiles/claude/rules/plans-implementable-by-sonnet.md` covers the Claude Code implementer case. Overlaps but differs — keep separate until more runs show what's common.
