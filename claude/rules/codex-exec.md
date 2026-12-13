@@ -15,6 +15,7 @@ Then read `<scratchpad>/codex-last.txt`. It holds only Codex's final message. Th
 - `-s read-only`: the default. Use `-s workspace-write` only when the user explicitly wants Codex to edit files. Never use `danger-full-access`.
 - `-C <dir>`: the repo Codex should look at. Outside a git repo, add `--skip-git-repo-check`.
 - `--ephemeral`: don't save the session.
+- **One-time network** (e.g. Codex must SSH to the rig to verify something): add `-s workspace-write -c sandbox_workspace_write.network_access=true --skip-git-repo-check` and point `-C` at an **empty** scratch folder, so the only writable place is that folder. `-c` flags apply to that call only and are never written to `config.toml`, so the allowance ends with the call. Tell Codex in the prompt to run read-only commands only; afterwards check that the folder is still empty. There is no standing exec-policy allow rule for the rig's ssh (removed 2026-12-13, backup `~/.codex/rules/default.rules.bak-20261213`).
 - `</dev/null`: always include it. Without it, Codex waits on stdin.
 - Set a Bash `timeout` of 300000 or more. Calls take about 30s to several minutes.
 
