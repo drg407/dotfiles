@@ -2,7 +2,7 @@
 
 When the qwen-pcvr MCP server is connected, delegate work to Qwen instead of doing everything yourself. Qwen runs locally on the user's PCVR rig: free, private, fast. Claude is the orchestrator: short prompts out, short reviews back. Save Claude's output for decisions, git ops, and user communication. If a task takes more than ~2 sentences of Claude output, delegate it.
 
-`qwen-q4-uncensored` is for the user's direct use only. Claude does not delegate to it.
+`strata-QFN-uncensored` (refusal projection on `strata-QFN`) is for the user's direct use only. Claude does not delegate to it. (`qwen-q4-uncensored` was decommissioned 2026-12-20.)
 
 ## Complexity routing
 
@@ -18,7 +18,9 @@ Match effort to complexity. Don't run a 4-step pipeline for a trivial task.
 ### Jev shadow routing (since 2026-10-05)
 Each time you classify a coding task, also call `qwen_route({task, actual})`. Set `actual` to the path you already picked **before** reading Jev's answer: `claude-direct | research-only | write-review | research-code | plan-code-review`. It takes ~200ms and runs nothing. Keep routing by your own pick; Jev's answer only goes into the log. Check agreement with `qwen_stats({by: "route", window: "7d"})`. Let Jev route on its own only after the user reviews the numbers. If `qwen_route` errors, skip it.
 
-## What to delegate (strata-flash)
+## What to delegate (basalt-glimmer)
+
+**Default switched 2026-12-20 (trial):** `basalt-glimmer` (Meta Muse Glimmer on Basalt, 262K; the old name `muse-glimmer` no longer routes) is the rig default. Where this file says `strata` or `strata-flash` for the default, read `basalt-glimmer`. `strata-flash` is now `strata-QFN` and `qwen4-strata` is now `strata-qwen4`; don't pass `strata-QFN` without reason, since it forces a slow model swap. Thinking can only be lowered, not turned off.
 
 - **Research** (`qwen_agent`, `mode: "research"`): web research, docs lookup, prior art, pre-coding research.
 - **Code writing** (`qwen_agent`): boilerplate, isolated functions, tests, code from a clear spec, repetitive multi-file edits.
@@ -46,7 +48,7 @@ Each time you classify a coding task, also call `qwen_route({task, actual})`. Se
 
 ## Rig and budgets
 
-The rig loads one model at a time on demand. Check state with `GET /health` (`loaded_model`, `in_flight`, `in_flight_model`). Use one model consistently per task; first switch pays load time (~4-6s warm, ~14s cold). `strata-flash` (262K, ~150 t/s, GPU vision) is the default for delegation, Pi, and boot preload, so there's no swap penalty between them. `qwen4-strata` (131K, text only) is opt-in and weaker at code. Current slots, retired models and tunables: `~/Developer/pi/pcvr-rig/ARCHITECTURE.md`. Retired, never use: `qwen-q4`, `qwen4` (llama.cpp), `agentworld`, `swift15-q4`, `strata-coder`, `gemma-4-12b`, `gpt-oss-20b`, `qwen-nvfp4-fast`. `qwen4-strata` thinking off needs `chat_template_kwargs.enable_thinking=false`, not `/no_think`.
+The rig loads one model at a time on demand. Check state with `GET /health` (`loaded_model`, `in_flight`, `in_flight_model`). Use one model consistently per task; first switch pays load time (~4-6s warm, ~14s cold). `basalt-glimmer` (262K, GPU vision) is the default for delegation, Pi, and boot preload, so there's no swap penalty between them. `strata-qwen4` (131K, text only) is opt-in and weaker at code. Current slots, retired models and tunables: `~/Developer/pi/pcvr-rig/ARCHITECTURE.md`. Retired, never use: `qwen-q4`, `qwen4` (llama.cpp), `agentworld`, `swift15-q4`, `strata-coder`, `gemma-4-12b`, `gpt-oss-20b`, `qwen-nvfp4-fast`. `strata-qwen4` thinking off needs `chat_template_kwargs.enable_thinking=false`, not `/no_think`.
 
 - Context: system+tools ~4K, spec ~2-5K, plus files. Split tasks approaching ~200K.
 - Step budget: coding max_steps 10-15 (fewer for simple edits); research/analysis 20+ (phrase as "do research, then write findings", since the report is written last and gets cut off if steps run out); git/PR 5-8.
